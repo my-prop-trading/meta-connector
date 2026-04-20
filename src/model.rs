@@ -7,7 +7,7 @@ pub struct SendEventsRequest {
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct EventModel {
-    pub event_name: String,
+    pub event_name: EventName,
     pub event_id: String,
     pub event_time: u64,
     pub user_data: UserDataModel,
@@ -31,4 +31,14 @@ pub struct UserDataModel {
 pub struct CustomDataModel {
     pub currency: String,
     pub value: f64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub enum EventName {
+    #[serde(rename = "Lead")]
+    Lead,
+    #[serde(rename = "InitiateCheckout")]
+    InitiateCheckout,
+    #[serde(rename = "Purchase")]
+    Purchase,
 }
