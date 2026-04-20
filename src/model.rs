@@ -11,7 +11,7 @@ pub struct EventModel {
     pub event_id: String,
     pub event_time: u64,
     pub user_data: UserDataModel,
-    pub custom_date: CustomDataModel,
+    pub custom_data: CustomDataModel,
 }
 
 #[derive(Debug, Serialize, Deserialize)]

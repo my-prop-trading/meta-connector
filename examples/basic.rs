@@ -1,21 +1,37 @@
 use std::time::Duration;
-use web2wave_connector::{api::Web2WaveApi, model::CreateInvoiceRequest};
+
+use chrono::Utc;
+use meta_connector::{
+    api::MetaConversionApi,
+    api_hash,
+    model::{CustomDataModel, EventModel, SendEventsRequest, UserDataModel},
+};
 
 #[tokio::main]
 async fn main() {
-    let base_url = "https://test.com";
-    let api_key = std::env::var("API_KEY").unwrap();
-    let api = Web2WaveApi::new(base_url, api_key, Duration::from_secs(15));
+    let access_token = std::env::var("ACCESS_TOKEN").unwrap();
+    let pixel_id = std::env::var("PIXEL_ID").unwrap();
+    let api = MetaConversionApi::new(access_token, pixel_id, Duration::from_secs(15));
+    let now = Utc::now();
 
     let result = api
-        .create_invoice(&CreateInvoiceRequest {
-            subscription_id: 1,
-            amount: 10.0,
-            invoice_id: None,
-            status: None,
-            date: None,
-            amount_usd: None,
-            is_refund: None,
+        .send_events(&SendEventsRequest {
+            data: vec![EventModel {
+                event_name: "".to_string(),
+                event_id: "test-1".to_string(),
+                event_time: now.timestamp_millis() as u64,
+                user_data: UserDataModel {
+                    em: vec![api_hash("test@mailinator.com")],
+                    first_name: "test".to_string(),
+                    ln: "test".to_string(),
+                    fbc: "".to_string(),
+                    fbp: "".to_string(),
+                },
+                custom_data: CustomDataModel {
+                    currency: "USD".to_string(),
+                    value: 100.0,
+                },
+            }],
         })
         .await;
     println!("{result:?}");
