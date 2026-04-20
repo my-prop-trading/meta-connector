@@ -3,7 +3,6 @@ use std::time::Duration;
 use chrono::Utc;
 use meta_connector::{
     api::MetaConversionApi,
-    api_hash,
     model::{CustomDataModel, EventModel, EventName, SendEventsRequest, UserDataModel},
 };
 
@@ -15,15 +14,15 @@ async fn main() {
     let now = Utc::now();
 
     let result = api
-        .send_events(&SendEventsRequest {
+        .send_events(SendEventsRequest {
             data: vec![EventModel {
                 event_name: EventName::Lead,
                 event_id: format!("{}", now),
-                event_time: now.timestamp_millis() as u64,
+                event_time: now,
                 user_data: UserDataModel {
-                    em: vec![api_hash("test@mailinator.com")],
+                    email: "test-2@mailinator.com".to_string(),
                     first_name: "test".to_string(),
-                    ln: "test".to_string(),
+                    last_name: "test".to_string(),
                     fbc: "".to_string(),
                     fbp: "".to_string(),
                 },

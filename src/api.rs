@@ -3,7 +3,7 @@ use serde::{de::DeserializeOwned, Serialize};
 use std::fmt::Debug;
 use std::time::Duration;
 
-use crate::model::SendEventsRequest;
+use crate::model::{SendEventsRequest, SendEventsResponse};
 
 pub struct MetaConversionApi {
     access_token: String,
@@ -26,13 +26,18 @@ impl MetaConversionApi {
         }
     }
 
-    pub async fn send_events(&self, req: &SendEventsRequest) -> Result<(), String> {
+    pub async fn send_events(&self, mut req: SendEventsRequest) -> Result<SendEventsResponse, String> {
         let endpoint = format!(
             "v25.0/{}/events?access_token={}",
             self.pixel_id, self.access_token
         );
+
+        for evt in req.data.iter_mut() {
+            evt.user_data.hash();
+        }
+
         let method = Method::POST;
-        self.send_flurl_deserialized(&endpoint, &method, req).await
+        self.send_flurl_deserialized(&endpoint, &method, &req).await
     }
 
     async fn send_flurl_deserialized<R: Serialize + Debug, T: DeserializeOwned + Debug>(
