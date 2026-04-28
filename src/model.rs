@@ -31,6 +31,9 @@ pub struct UserDataModel {
     pub last_name: String,
     pub fbc: String,
     pub fbp: String,
+    pub client_ip_address: Option<String>,
+    pub client_user_agent: Option<String>,
+    pub external_id: Option<String>,
 }
 
 impl UserDataModel {

@@ -25,6 +25,9 @@ async fn main() {
                     last_name: "test".to_string(),
                     fbc: "".to_string(),
                     fbp: "".to_string(),
+                    client_ip_address: None,
+                    client_user_agent: None,
+                    external_id: None,
                 },
                 custom_data: CustomDataModel {
                     currency: "USD".to_string(),
