@@ -1,3 +1,4 @@
+use flurl::body::FlUrlBody;
 use flurl::{hyper::Method, FlUrl};
 use serde::{de::DeserializeOwned, Serialize};
 use std::fmt::Debug;
@@ -67,17 +68,18 @@ impl MetaConversionApi {
         request: &R,
     ) -> Result<String, String> {
         let request_json = serde_json::to_string(&request).map_err(|e| format!("{:?}", e))?;
-        let request_bytes: Option<Vec<u8>> = Some(request_json.clone().into_bytes());
+        // flurl 0.6.1 takes `impl Into<FlUrlBody>` instead of `Option<Vec<u8>>`.
+        let body = FlUrlBody::from_raw_data(request_json.clone().into_bytes(), None);
         let flurl = self.build_flurl(endpoint);
 
         let result = if method == Method::GET {
             flurl.get().await
         } else if method == Method::POST {
-            flurl.post(request_bytes).await
+            flurl.post(body).await
         } else if method == Method::PUT {
-            flurl.put(request_bytes).await
+            flurl.put(body).await
         } else if method == Method::PATCH {
-            flurl.patch(request_bytes).await
+            flurl.patch(body).await
         } else if method == Method::DELETE {
             flurl.delete().await
         } else {
